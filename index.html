@@ -5,6 +5,29 @@
 *{box-sizing:border-box}html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
 .shell{height:100%;display:grid;grid-template-columns:310px 1fr;min-height:520px}.side{padding:25px 20px 18px;background:var(--paper);border-right:1px solid var(--line);overflow:auto}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:700;color:var(--muted)}h1{font-family:Georgia,serif;font-weight:500;font-size:29px;line-height:1.08;margin:10px 0 8px}.intro{font-size:13px;line-height:1.55;color:#647273;margin:0 0 20px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 22px}.stat{background:#f1efe9;border-radius:8px;padding:11px 12px}.stat strong{display:block;font-size:18px;font-weight:650}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#697778}.day{width:100%;display:flex;align-items:center;gap:10px;border:0;border-top:1px solid var(--line);background:transparent;padding:11px 2px;text-align:left;color:inherit;cursor:pointer}.swatch{width:4px;height:34px;border-radius:4px;flex:none}.daymain{flex:1;min-width:0}.daydate{font-size:13px;font-weight:650}.daymeta{font-size:11px;color:var(--muted);margin-top:3px}.daykm{font-size:13px;font-weight:650;white-space:nowrap}.day:hover,.day.active{background:#f1efe9}.day.active{padding-left:8px;padding-right:8px;border-radius:6px}.legend{display:flex;gap:14px;align-items:center;margin-top:16px;font-size:10px;color:var(--muted)}.legend i{display:inline-block;width:17px;height:4px;border-radius:4px;margin-right:5px;vertical-align:middle}.mapwrap{position:relative;min-width:0}#map{height:100%;width:100%;background:#e8ece8}.mapnote{position:absolute;z-index:500;bottom:15px;right:15px;background:rgba(251,250,247,.94);padding:8px 11px;border-radius:6px;font-size:10px;color:#687575;box-shadow:0 1px 5px #00000018}.leaflet-popup-content-wrapper{border-radius:8px;box-shadow:0 2px 16px #172b2b24}.leaflet-popup-content{margin:12px 15px;font-family:inherit}.popdate{font-size:12px;font-weight:700;margin-bottom:7px}.popstats{display:flex;gap:15px}.popstats b{font-size:15px;display:block}.popstats small{font-size:10px;color:#718080}.leaflet-control-attribution{font-size:9px!important}
 @media(max-width:700px){.shell{grid-template-columns:1fr;grid-template-rows:42vh 1fr}.mapwrap{grid-row:1}.side{grid-row:2;padding:17px 16px}.sidehead{display:grid;grid-template-columns:1fr auto;column-gap:12px}.sidehead .intro{grid-column:1/-1;margin-bottom:12px}h1{font-size:24px;margin:6px 0}.stats{margin:0;align-self:center}.stat{padding:8px}.stat strong{font-size:15px}.stat span{font-size:9px}.mapnote{bottom:9px;right:9px}}
+
+/* Vollbild-Schaltfläche */
+.leaflet-control-fullscreen a{
+  display:block;
+  width:30px;
+  height:30px;
+  line-height:30px;
+  text-align:center;
+  text-decoration:none;
+  color:#263638;
+  font-size:21px;
+  font-weight:500;
+  cursor:pointer;
+}
+.leaflet-control-fullscreen a:hover{background:#f4f4f4;color:#167c80}
+.shell:fullscreen{
+  width:100vw;
+  height:100vh;
+  min-height:0;
+  background:var(--paper);
+}
+.shell:fullscreen .mapwrap{min-height:0}
+
 </style></head><body><div class="shell"><aside class="side"><div class="sidehead"><div><div class="eyebrow">Reisetagebuch · September 2023</div><h1>Mit dem Velo<br>durch die Pyrenäen</h1></div><div class="stats" id="stats"></div><p class="intro">Eine Etappe pro Tag. Wähle einen Tag in der Liste oder direkt auf der Karte, um den Streckenverlauf und die Tourdaten zu entdecken.</p></div><div class="listhead"><span>Tagesetappen</span><span id="count"></span></div><div id="days"></div><div class="legend"><span><i style="background:var(--teal)"></i>Etappe A</span><span><i style="background:var(--terra)"></i>Etappe B</span></div></aside><main class="mapwrap"><div id="map"></div><div class="mapnote">Kartendaten © OpenStreetMap-Mitwirkende · Kartografie © CARTO</div></main></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -19,6 +42,39 @@ document.getElementById('stats').innerHTML=`<div class="stat"><strong>${fmt(Math
 document.getElementById('count').textContent=features.length+' Tage';
 // Für den Kartenhintergrund einen kostenlosen CARTO-Basemap-Key einsetzen.
 const map=L.map('map',{scrollWheelZoom:true,zoomControl:true});
+
+// Vollbild-Schaltfläche: Die ganze Kartenansicht inklusive Etappenliste wird vergrössert.
+const shell = document.querySelector('.shell');
+const FullscreenControl = L.Control.extend({
+  options: { position: 'topleft' },
+  onAdd: function () {
+    const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control leaflet-control-fullscreen');
+    const button = L.DomUtil.create('a', '', container);
+    button.href = '#';
+    button.title = 'Karte im Vollbild anzeigen';
+    button.setAttribute('role', 'button');
+    button.setAttribute('aria-label', 'Vollbild ein- oder ausschalten');
+    button.textContent = '⛶';
+
+    L.DomEvent.disableClickPropagation(container);
+    L.DomEvent.on(button, 'click', function (event) {
+      L.DomEvent.preventDefault(event);
+      if (!document.fullscreenElement) {
+        if (shell.requestFullscreen) {
+          shell.requestFullscreen().catch(function () {});
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    });
+    return container;
+  }
+});
+map.addControl(new FullscreenControl());
+document.addEventListener('fullscreenchange', function () {
+  window.setTimeout(function () { map.invalidateSize(); }, 100);
+});
+
 L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=cb1_5hqh_1_983f66fccb776744b4a26efe', {
   subdomains: 'abcd',
   maxZoom: 20,
