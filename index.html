@@ -18,7 +18,7 @@ const totalGain=features.reduce((a,f)=>a+f.properties.gain,0);
 document.getElementById('stats').innerHTML=`<div class="stat"><strong>${fmt(Math.round(totalKm))} km</strong><span>Gesamtdistanz</span></div><div class="stat"><strong>${fmt(totalGain)} m</strong><span>Aufstieg</span></div>`;
 document.getElementById('count').textContent=features.length+' Tage';
 // Für den Kartenhintergrund einen kostenlosen CARTO-Basemap-Key einsetzen.
-const map=L.map('map',{scrollWheelZoom:false,zoomControl:true});
+const map=L.map('map',{scrollWheelZoom:true,zoomControl:true});
 L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=cb1_5hqh_1_983f66fccb776744b4a26efe', {
   subdomains: 'abcd',
   maxZoom: 20,
