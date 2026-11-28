@@ -28,12 +28,13 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}
 const hillshade = L.tileLayer(
   'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
   {
-    maxZoom: 16,
+    minZoom: 0,
+    maxZoom: 20,
+    maxNativeZoom: 16,
     opacity: 0.20,
     attribution: 'Relief: &copy; Esri'
   }
 );
-
 // Relief standardmässig einschalten
 hillshade.addTo(map);
 
