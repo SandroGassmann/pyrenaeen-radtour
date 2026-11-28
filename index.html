@@ -24,6 +24,25 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}
   maxZoom: 20,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; &copy; <a href="https://carto.com/attribution/">CARTO</a>'
 }).addTo(map);
+  // Dezente Reliefebene – Esri World Hillshade
+const hillshade = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
+  {
+    maxZoom: 16,
+    opacity: 0.20,
+    attribution: 'Relief: &copy; Esri'
+  }
+);
+
+// Relief standardmässig einschalten
+hillshade.addTo(map);
+
+// Relief ein- und ausschaltbar machen
+L.control.layers(
+  null,
+  { 'Relief / Schummerung': hillshade },
+  { collapsed: true }
+).addTo(map);
 const layers=[];
 features.forEach((f,i)=>{
  const p=f.properties,c=colors[i%2];
