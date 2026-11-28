@@ -19,8 +19,7 @@ document.getElementById('stats').innerHTML=`<div class="stat"><strong>${fmt(Math
 document.getElementById('count').textContent=features.length+' Tage';
 // Für den Kartenhintergrund einen kostenlosen CARTO-Basemap-Key einsetzen.
 const map=L.map('map',{scrollWheelZoom:false,zoomControl:true});
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/positron/{z}/{x}/{y}.png?key=cb1_5hqh_1_983f66fccb776744b4a26efe', {
-  subdomains: 'abcd',
+L.tileLayer('https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?key=cb1_5hqh_1_983f66fccb776744b4a26efe', {
   maxZoom: 20,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; &copy; <a href="https://carto.com/attribution/">CARTO</a>'
 }).addTo(map);
