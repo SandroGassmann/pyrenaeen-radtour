@@ -17,9 +17,9 @@ const totalKm=features.reduce((a,f)=>a+f.properties.km,0);
 const totalGain=features.reduce((a,f)=>a+f.properties.gain,0);
 document.getElementById('stats').innerHTML=`<div class="stat"><strong>${fmt(Math.round(totalKm))} km</strong><span>Gesamtdistanz</span></div><div class="stat"><strong>${fmt(totalGain)} m</strong><span>Aufstieg</span></div>`;
 document.getElementById('count').textContent=features.length+' Tage';
-// Für den Kartenhintergrund einen kostenlosen CARTO-Basemap-Key einsetzen (HIER_CARTO_API_KEY_EINSETZEN).
+// Für den Kartenhintergrund einen kostenlosen CARTO-Basemap-Key einsetzen.
 const map=L.map('map',{scrollWheelZoom:false,zoomControl:true});
-L.tileLayer('https://basemaps.cartocdn.com/rastertiles/positron/{z}/{x}/{y}.png?key=HIER_CARTO_API_KEY_EINSETZEN',{maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; &copy; <a href="https://carto.com/attribution/">CARTO</a>'}).addTo(map);
+L.tileLayer('https://basemaps.cartocdn.com/rastertiles/positron/{z}/{x}/{y}.png?key=HIER_CARTO_API_KEY_EINcb1_5hqh_1_983f66fccb776744b4a26efeSETZEN',{maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &middot; &copy; <a href="https://carto.com/attribution/">CARTO</a>'}).addTo(map);
 const layers=[];
 features.forEach((f,i)=>{
  const p=f.properties,c=colors[i%2];
